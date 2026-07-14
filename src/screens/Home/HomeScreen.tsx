@@ -10,6 +10,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { HomeStackParamList, Product } from "../../types";
 import { fetchProducts, fetchCategories, fetchProductsByCategory } from "../../services/api";
@@ -78,27 +79,39 @@ const HomeScreen = ({ navigation }: Props) => {
       </View>
 
       {/* Filter kategori */}
-      <FlatList
-        horizontal
-        data={["Semua", ...categories]}
-        keyExtractor={(item) => item}
-        showsHorizontalScrollIndicator={false}
-        style={styles.categoryList}
-        renderItem={({ item }) => {
-          const isActive = item === "Semua" ? !selectedCategory : selectedCategory === item;
-          return (
-            <TouchableOpacity
-              style={[styles.chip, isActive && styles.chipActive]}
-              onPress={() => {
-                setSearchQuery("");
-                setSelectedCategory(item === "Semua" ? null : item);
-              }}
-            >
-              <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{item}</Text>
-            </TouchableOpacity>
-          );
-        }}
-      />
+      <View style={styles.categoryWrapper}>
+        <FlatList
+          horizontal
+          data={["Semua", ...categories]}
+          keyExtractor={(item) => item}
+          showsHorizontalScrollIndicator={false}
+          style={styles.categoryList}
+          contentContainerStyle={styles.categoryListContent}
+          renderItem={({ item }) => {
+            const isActive = item === "Semua" ? !selectedCategory : selectedCategory === item;
+            return (
+              <TouchableOpacity
+                style={[styles.chip, isActive && styles.chipActive]}
+                onPress={() => {
+                  setSearchQuery("");
+                  setSelectedCategory(item === "Semua" ? null : item);
+                }}
+              >
+                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{item}</Text>
+              </TouchableOpacity>
+            );
+          }}
+        />
+        {/* Fade di ujung kanan: menandakan masih ada filter lain yang bisa digeser,
+            supaya chip terakhir terlihat "memudar" bukan "kepotong" mendadak */}
+        <LinearGradient
+          colors={["transparent", "#F9FAFB"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.categoryFade}
+          pointerEvents="none"
+        />
+      </View>
 
       {/* Konten utama: loading / error / success */}
       {status === "loading" && !refreshing ? (
@@ -149,14 +162,18 @@ const styles = StyleSheet.create({
     borderColor: "#E5E7EB",
   },
   searchInput: { flex: 1, marginLeft: 8, fontSize: 14, color: "#111827" },
-  categoryList: { maxHeight: 44, paddingLeft: 12, marginBottom: 4 },
+  categoryWrapper: { position: "relative", marginBottom: 4 },
+  categoryList: { maxHeight: 44 },
+  categoryListContent: { paddingHorizontal: 12, alignItems: "center" },
+  categoryFade: { position: "absolute", right: 0, top: 0, bottom: 0, width: 28 },
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
     borderRadius: 20,
     backgroundColor: "#F3F4F6",
     marginRight: 8,
     height: 36,
+    justifyContent: "center",
+    alignItems: "center",
   },
   chipActive: { backgroundColor: "#4F46E5" },
   chipText: { fontSize: 12, color: "#374151", textTransform: "capitalize" },
